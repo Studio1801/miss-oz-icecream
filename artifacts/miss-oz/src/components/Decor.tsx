@@ -1,7 +1,9 @@
 // Shared 1950s–60s soda-fountain decorations: pennant bunting + atomic starbursts.
 // All decorative and aria-hidden; animations self-disable under prefers-reduced-motion (see index.css).
 
-const BUNTING_COLORS = [
+import { SEASON } from '../seasons';
+
+const BUNTING_COLORS = SEASON ? SEASON.bunting : [
   'var(--berry)',
   'var(--gold-hi)',
   'var(--teal)',
