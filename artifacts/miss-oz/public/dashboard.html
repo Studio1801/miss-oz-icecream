@@ -81,6 +81,17 @@
   .menu-sec-head .meta .off { color: var(--amber); font-weight: 600; }
   .menu-sec-head .add { white-space: nowrap; }
   .menu-empty { color: var(--ink-soft); font-size: 14px; padding: 10px 2px; }
+
+  /* drag to reorder */
+  .drag-btn { position: absolute; top: 10px; left: 10px; width: 32px; height: 32px; border-radius: 50%; background: #fff; border: none; display: grid; place-items: center; cursor: grab; box-shadow: 0 2px 8px rgba(52,6,32,.15); z-index: 2; touch-action: none; color: var(--wine); -webkit-tap-highlight-color: transparent; }
+  .drag-btn:focus-visible { outline: 2px solid var(--wine); outline-offset: 2px; }
+  .dish.drag-ghost { position: fixed; z-index: 1000; pointer-events: none; box-shadow: 0 18px 40px rgba(52,6,32,.22); transform: rotate(1.5deg) scale(1.03); opacity: .96; }
+  .dish.drag-spot { border: 2px dashed var(--blush); background: var(--paper); }
+  .dish.drag-spot > * { visibility: hidden; }
+  body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select: none; }
+  .order-hint { font-size: 13px; color: var(--ink-soft); margin: -4px 0 12px; }
+  .moved-flash { animation: movedFlash .9s ease; }
+  @keyframes movedFlash { 0% { box-shadow: 0 0 0 3px var(--green); } 100% { box-shadow: 0 0 0 0 transparent; } }
   .dish-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(188px, 1fr)); gap: 16px; }
   .dish { background: var(--surface); border: 1px solid var(--line-soft); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
   .dish.off { opacity: .5; }
@@ -337,6 +348,67 @@
   @media (prefers-reduced-motion: reduce) { *, .view.active { transition: none !important; animation: none !important; } }
   @media (max-width: 920px) { .menu-layout { grid-template-columns: 1fr; } .rail { position: static; order: -1; } }
   @media (max-width: 520px) { .dish-grid { grid-template-columns: 1fr 1fr; } }
+  /* homepage photos + dish photo upload */
+  .hero-card { padding-bottom: 18px; margin-bottom: 22px; }
+  .hero-card .hint { margin: 0 0 10px; }
+  .hero-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+  .hero-item { border: 1px solid var(--line-soft); border-radius: 14px; overflow: hidden; background: var(--paper); display: flex; flex-direction: column; }
+  .hero-item .pic { position: relative; aspect-ratio: 16 / 10; background: var(--photo); }
+  .hero-item .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .hero-item .num { position: absolute; top: 8px; left: 8px; background: rgba(43,26,34,.82); color: #fff; font-size: 12px; font-weight: 700; min-width: 24px; height: 24px; border-radius: 999px; display: grid; place-items: center; padding: 0 7px; }
+  .hero-ctl { display: flex; gap: 6px; padding: 10px 10px 0; }
+  .hero-ctl .mini { font: inherit; font-size: 13px; font-weight: 600; color: var(--wine); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 7px 11px; min-height: 36px; cursor: pointer; }
+  .hero-ctl .mini:disabled { opacity: .35; cursor: default; }
+  .hero-ctl .mini.rm { margin-left: auto; color: #8a3b2e; }
+  .hero-alt { display: block; padding: 10px; font-size: 12.5px; font-weight: 600; color: var(--ink-soft); }
+  .hero-alt span { font-weight: 400; }
+  .hero-alt input { display: block; width: 100%; box-sizing: border-box; margin-top: 5px; font: inherit; font-size: 14px; font-weight: 400; color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; background: var(--surface); }
+  .hero-add { position: relative; min-height: 180px; border: 2px dashed var(--line); border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--wine); font-weight: 700; cursor: pointer; background: var(--surface); text-align: center; padding: 12px; }
+  .hero-add small { font-weight: 500; color: var(--ink-soft); }
+  .hero-add input, .pick-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
+  .hero-add.busy { opacity: .6; pointer-events: none; }
+  .modal.place { max-width: 460px; }
+  .place-body { display: flex; flex-direction: column; gap: 10px; padding: 4px 0 8px; }
+  .place-pic { width: 100%; max-height: 200px; object-fit: cover; border-radius: 12px; background: var(--surface); }
+  .place-opt { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; }
+  .place-opt span { display: flex; flex-direction: column; gap: 2px; }
+  .place-opt small { color: var(--ink-soft); font-weight: 500; }
+  .place-opt input { margin-top: 4px; accent-color: var(--wine); }
+  #plDish { font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+  #plDish:disabled { opacity: .5; }
+  .place-saving { margin: 0; font-size: 13px; font-weight: 600; color: var(--wine); }
+  #plOk:disabled { opacity: .7; cursor: progress; }
+  .hero-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+  .hero-head h3 { margin: 0; }
+  .hero-item { position: relative; }
+  .hero-item .drag-btn { top: 8px; left: 8px; }
+  .hero-item .num { left: auto; right: 8px; }
+  .hero-item.drag-spot { opacity: .35; }
+  .hero-item.drag-ghost { position: fixed; z-index: 1000; pointer-events: none; box-shadow: 0 18px 40px rgba(52,6,32,.22); transform: rotate(1.5deg) scale(1.03); opacity: .96; }
+  .hero-item.saved-flash { outline: 2px solid var(--wine); outline-offset: 2px; }
+  .hero-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 14px; }
+  .hero-status { font-size: 13.5px; font-weight: 600; color: var(--wine); margin: 0 0 10px; min-height: 1em; }
+  .hero-status:empty { margin: 0; min-height: 0; }
+  .hero-msg { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+  .undo-toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 1200; display: flex; align-items: center; gap: 14px; max-width: calc(100vw - 32px); background: #2b1a22; color: #fbf2df; border-radius: 999px; padding: 10px 10px 10px 20px; font-size: 14.5px; font-weight: 500; animation: undoIn .35s cubic-bezier(0.16, 1, 0.3, 1); }
+  .undo-toast[hidden] { display: none; }
+  .undo-toast span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #undoBtn[hidden] { display: none; }
+  #undoBtn { font: inherit; font-weight: 700; color: #2b1a22; background: #fbf2df; border: none; border-radius: 999px; padding: 8px 16px; cursor: pointer; flex-shrink: 0; }
+  .undo-x { font: inherit; font-size: 20px; line-height: 1; color: #fbf2df; background: none; border: none; cursor: pointer; padding: 4px 8px; opacity: .7; }
+  @keyframes undoIn { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translate(-50%, 0); } }
+  .photo-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 4px; }
+  .pick-btn { position: relative; overflow: hidden; display: inline-flex; align-items: center; padding: 9px 14px; font-size: 14px; }
+  .pick-btn.busy { opacity: .6; pointer-events: none; }
+  .photo-status { font-size: 13px; color: var(--ink-soft); }
+  @media (max-width: 560px) {
+    .hero-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .hero-ctl { flex-wrap: wrap; padding: 8px 8px 0; }
+    .hero-ctl .mini.rm { margin-left: 0; }
+    .hero-alt { padding: 8px; }
+    .hero-alt span { display: none; }
+    .hero-add { min-height: 140px; }
+  }
 </style>
 </head>
 <body>
@@ -378,6 +450,7 @@
   <div class="tabs" role="tablist">
     <button class="tab active" data-view="menu" role="tab">Menu</button>
     <button class="tab" data-view="subs" role="tab">Submissions<span class="badge" id="subsBadge">0</span></button>
+    <button class="tab" data-view="photos" role="tab">Photos</button>
     <button class="tab" data-view="text" role="tab">Website text</button>
   </div>
   <div class="sync-note" id="syncNote"></div>
@@ -428,6 +501,20 @@
     <div class="feed" id="feed"></div>
   </section>
 
+  <!-- ============ PHOTOS ============ -->
+  <section class="view" id="view-photos">
+    <div class="sub-head">
+      <h2>Photos on your website</h2>
+      <p class="hint">Add a photo and choose where it goes: the big photos at the top of your homepage, or a dish on your menu. Changes go live on your website within a minute.</p>
+    </div>
+    <div class="txt-card hero-card" id="heroCard">
+      <h3>Top of your homepage</h3>
+      <p class="hint">Shown in this order. Drag a photo to move it.</p>
+      <p class="hero-status" id="heroStatus" role="status"></p>
+      <div class="hero-grid" id="heroGrid"></div>
+    </div>
+  </section>
+
   <!-- ============ WEBSITE TEXT ============ -->
   <section class="view" id="view-text">
     <div class="sub-head">
@@ -451,6 +538,24 @@
 </div>
 
 <!-- edit / add dish modal -->
+<div class="modal-backdrop" id="placeModal" aria-hidden="true">
+  <div class="modal place" role="dialog" aria-modal="true" aria-labelledby="placeTitle">
+    <div class="modal-head"><h2 id="placeTitle">Where should this photo go?</h2><button class="modal-x" id="plClose" aria-label="Close">&times;</button></div>
+    <div class="place-body">
+      <img id="plPreview" alt="" class="place-pic">
+      <label class="place-opt"><input type="radio" name="plWhere" value="heroFirst" checked> <span><b>Top of the homepage, first</b><small>The first big photo people see when they open your website</small></span></label>
+      <label class="place-opt"><input type="radio" name="plWhere" value="heroLast"> <span><b>Top of the homepage, last</b><small>Added at the end of the homepage photos</small></span></label>
+      <label class="place-opt"><input type="radio" name="plWhere" value="dish"> <span><b>On a dish in the menu</b><small>Replaces that dish's photo</small></span></label>
+      <select id="plDish" aria-label="Which dish" disabled></select>
+      <p class="place-saving" id="plSaving" role="status" hidden>Saving your photo, one moment…</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-wine" id="plOk">Put it there</button>
+      <button class="btn btn-soft" id="plCancel">Cancel</button>
+    </div>
+  </div>
+</div>
+<div class="undo-toast" id="undoToast" role="status" hidden><span id="undoMsg"></span><button type="button" id="undoBtn">Undo</button><button type="button" class="undo-x" id="undoX" aria-label="Dismiss">&times;</button></div>
 <div class="modal-backdrop confirm-backdrop" id="askModal" aria-hidden="true">
   <div class="modal ask" role="alertdialog" aria-modal="true" aria-labelledby="askTitle" aria-describedby="askBody">
     <h2 id="askTitle"></h2>
@@ -474,6 +579,12 @@
     <textarea class="txt" id="dmDesc" rows="2" placeholder="Short description"></textarea>
     <label class="f-label" for="dmBadge">Highlight on the website <span style="font-weight:400">(optional)</span></label>
     <select class="txt" id="dmBadge"></select>
+    <div class="f-label">Photo</div>
+    <div class="photo-pick">
+      <label class="btn btn-soft pick-btn" id="dmPhotoBtn"><input type="file" accept="image/*" id="dmPhotoFile" aria-label="Upload a photo for this dish"><span id="dmPhotoBtnText">Upload a photo</span></label>
+      <button type="button" class="link" id="dmPhotoOriginal" hidden>Use the original photo</button>
+      <span class="photo-status" id="dmPhotoStatus" role="status"></span>
+    </div>
     <div class="frame" id="dmFrame" hidden>
       <div class="f-label">Photo framing <span style="font-weight:400">(drag the photo, zoom with the slider)</span></div>
       <div class="frame-row">
@@ -595,6 +706,20 @@
   function sitePhoto(cat, name){ const f = SITE_PHOTOS[cat + "|" + String(name).toLowerCase().replace(/[\u2019']/g,"").trim()]; return f ? SITE + f : ""; }
   SEED_DISHES.forEach((d,i) => { d.id = i+1; d.price = ""; d.photo = sitePhoto(d.cat, d.name); });   // display only, never saved
   let dishes = [];   // filled from the Google Sheet only
+  // ---------- one-tap Undo for the last change, anywhere in the dashboard ----------
+  let undoFn = null, undoTimer = null;
+  function offerUndoAll(msg, fn){
+    undoFn = fn; $("undoMsg").textContent = msg; $("undoBtn").hidden = !fn; $("undoToast").hidden = false;
+    clearTimeout(undoTimer); undoTimer = setTimeout(hideUndo, 12000);
+  }
+  function hideUndo(){ undoFn = null; clearTimeout(undoTimer); $("undoToast").hidden = true; }
+  $("undoBtn").addEventListener("click", () => { const f = undoFn; hideUndo(); if (f) f(); });
+  $("undoX").addEventListener("click", hideUndo);
+  const snapMenu = () => dishes.map(d => ({ ...d }));
+  function restoreMenu(snap, msg){
+    dishes = snap; renderChips(); renderGrid(); updateRail(); persistMenu();
+    offerUndoAll(msg || "Undone.", null); setTimeout(hideUndo, 2500);
+  }
   let nextId = 1;
   let menuFilter = "all";
 
@@ -622,6 +747,87 @@
     CATS.forEach(c => { const n = dishes.filter(d=>d.cat===c).length; if(n) mk(c, c, n); });
   }
 
+
+  // ---------- drag to reorder (order within a section = order on the website) ----------
+  const GRIP = '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><g fill="currentColor"><circle cx="4.5" cy="3" r="1.4"/><circle cx="9.5" cy="3" r="1.4"/><circle cx="4.5" cy="7" r="1.4"/><circle cx="9.5" cy="7" r="1.4"/><circle cx="4.5" cy="11" r="1.4"/><circle cx="9.5" cy="11" r="1.4"/></g></svg>';
+  let reordering = false;
+  function applyOrder(cat, ids){
+    // put this section's dishes in the new order, keep every other dish where it was
+    const inCat = ids.map(id => dishes.find(x => String(x.id) === id)).filter(Boolean);
+    let k = 0;
+    dishes = dishes.map(x => x.cat === cat ? inCat[k++] : x);
+  }
+  function finishMove(cat, ids, movedId){
+    const before = dishes.filter(x => x.cat === cat).map(x => String(x.id)).join(",");
+    if (before === ids.join(",")) { renderGrid(); return; }
+    const snap = snapMenu();
+    applyOrder(cat, ids);
+    renderGrid();
+    const c = grid.querySelector('.dish[data-id="'+movedId+'"]');
+    if (c){ c.classList.add("moved-flash"); const b = c.querySelector(".drag-btn"); if (b) b.focus({ preventScroll: true }); }
+    persistMenu();
+    offerUndoAll("Moved.", () => restoreMenu(snap, "Back where it was."));
+  }
+  function wireDrag(btn, card, d){
+    // keyboard: arrows move one place
+    btn.addEventListener("keydown", e => {
+      const k = e.key, step = (k === "ArrowLeft" || k === "ArrowUp") ? -1 : (k === "ArrowRight" || k === "ArrowDown") ? 1 : 0;
+      if (!step) return;
+      e.preventDefault();
+      const ids = dishes.filter(x => x.cat === d.cat).map(x => String(x.id));
+      const i = ids.indexOf(String(d.id)), j = i + step;
+      if (j < 0 || j >= ids.length) return;
+      ids.splice(j, 0, ids.splice(i, 1)[0]);
+      finishMove(d.cat, ids, String(d.id));
+    });
+    // pointer: mouse, finger or pen
+    btn.addEventListener("pointerdown", e => {
+      if (e.button !== 0 && e.pointerType === "mouse") return;
+      e.preventDefault();
+      const box = card.parentElement, r = card.getBoundingClientRect();
+      const offX = e.clientX - r.left, offY = e.clientY - r.top;
+      const ghost = card.cloneNode(true);
+      ghost.classList.add("drag-ghost"); ghost.style.width = r.width + "px"; ghost.style.height = r.height + "px";
+      ghost.style.left = r.left + "px"; ghost.style.top = r.top + "px";
+      document.body.appendChild(ghost);
+      card.classList.add("drag-spot");
+      document.body.classList.add("is-dragging");
+      reordering = true;
+      let lastY = e.clientY, scrollTimer = null;
+      const move = ev => {
+        lastY = ev.clientY;
+        ghost.style.left = (ev.clientX - offX) + "px"; ghost.style.top = (ev.clientY - offY) + "px";
+        // find the card under the finger in the same section and slide the gap there
+        const over = [...box.children].find(c => {
+          if (c === card) return false;
+          const b = c.getBoundingClientRect();
+          return ev.clientX >= b.left && ev.clientX <= b.right && ev.clientY >= b.top && ev.clientY <= b.bottom;
+        });
+        if (over){
+          const list = [...box.children], from = list.indexOf(card), to = list.indexOf(over);
+          box.insertBefore(card, from < to ? over.nextSibling : over);
+        }
+      };
+      // scroll the page when dragging near the top or bottom edge
+      scrollTimer = setInterval(() => {
+        const edge = 70, h = window.innerHeight;
+        if (lastY < edge) window.scrollBy(0, -12); else if (lastY > h - edge) window.scrollBy(0, 12);
+      }, 16);
+      const end = () => {
+        clearInterval(scrollTimer);
+        window.removeEventListener("pointermove", move);
+        window.removeEventListener("pointerup", end);
+        window.removeEventListener("pointercancel", end);
+        ghost.remove(); card.classList.remove("drag-spot"); document.body.classList.remove("is-dragging");
+        reordering = false;
+        finishMove(d.cat, [...box.children].map(c => c.dataset.id), String(d.id));
+      };
+      // listen on the window: moving the card in the page would drop a capture on the button
+      window.addEventListener("pointermove", move);
+      window.addEventListener("pointerup", end);
+      window.addEventListener("pointercancel", end);
+    });
+  }
   function renderGrid(){
     const q = $("dishSearch").value.trim().toLowerCase();
     const rows = dishes.filter(d => !q || d.name.toLowerCase().includes(q) || d.desc.toLowerCase().includes(q));
@@ -637,6 +843,7 @@
       sec.className = "menu-sec"; sec.id = secId(cat);
       sec.innerHTML = '<div class="menu-sec-head"><div><h3 style="display:inline">'+h(cat)+'</h3><span class="meta">'+all.length+(all.length===1?" item":" items")+(off ? ' &middot; <span class="off">'+off+' hidden</span>' : '')+'</span></div>' +
         '<button class="link add" data-add="'+h(cat)+'">+ Add to '+h(cat)+'</button></div>' +
+        (inCat.length && !q && inCat.length > 1 ? '<p class="order-hint">Drag the dots on a photo to change the order on your website.</p>' : '') +
         (inCat.length ? '<div class="dish-grid"></div>' : '<p class="menu-empty">Nothing here yet.</p>');
       sec.querySelector("[data-add]").addEventListener("click", () => { openDish(null); $("dmCat").value = cat; });
       grid.appendChild(sec);
@@ -648,9 +855,10 @@
       card.className = "dish" + (d.on ? "" : " off");
       card.innerHTML =
         '<div class="dish-photo">' +
-          (d.photo ? '<img alt="'+esc(d.name)+'" src="'+d.photo+'" loading="lazy" style="'+cropCss(effCrop(d))+'">' : CAMERA) +
+          (d.photo ? '<img alt="'+esc(d.name)+'" src="'+esc(thumb(d.photo, 600))+'" loading="lazy" style="'+cropCss(effCrop(d))+'">' : CAMERA) +
           (d.price ? '<span class="price-badge">'+esc(d.price)+'</span>' : '') +
           '<button class="edit-btn" type="button" aria-label="Edit dish">'+PENCIL+'</button>' +
+          (!q ? '<button class="drag-btn" type="button" aria-label="Move '+esc(d.name)+'. Drag, or use the arrow keys">'+GRIP+'</button>' : '') +
         '</div>' +
         '<div class="dish-body">' +
           '<div class="dish-name">'+d.name+'</div>' +
@@ -660,6 +868,8 @@
         '</div>';
       // edit
       card.querySelector(".edit-btn").addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); openDish(d); });
+      card.dataset.id = String(d.id);
+      const grip = card.querySelector(".drag-btn"); if (grip) wireDrag(grip, card, d);
       // toggle
       card.querySelector('input[type=checkbox]').addEventListener("change", async e => {
         const want = e.target.checked;
@@ -669,7 +879,9 @@
           want ? "It will show on your website again within a minute." : "It disappears from your website within a minute. You can switch it back on anytime.",
           want ? "Yes, show it" : "Yes, take it off");
         if (!ok) return;
+        const snap = snapMenu();
         d.on = want; e.target.checked = want; card.classList.toggle("off", !d.on); updateRail(); persistMenu();
+        offerUndoAll(d.name + (want ? " is back on the menu." : " is off the menu."), () => restoreMenu(snap));
       });
       (holders[d.cat] || grid).appendChild(card);
     });
@@ -712,7 +924,10 @@
     const end = () => { start = null; box.classList.remove("dragging"); };
     box.addEventListener("pointerup", end); box.addEventListener("pointercancel", end);
     $("frameZoom").addEventListener("input", e => { if (frame){ frame.z = Math.round(Number(e.target.value)*100)/100; drawFrame(); } });
-    $("frameReset").addEventListener("click", () => { if (editing){ frame = parseCrop(siteCrop(editing.cat, editing.name)); drawFrame(); } });
+    $("frameReset").addEventListener("click", () => {
+      if (modalCustom){ frame = parseCrop("50 50 1"); drawFrame(); }
+      else if (editing){ frame = parseCrop(siteCrop(editing.cat, editing.name)); drawFrame(); }
+    });
   })();
   function openDish(d){
     editing = d || null;
@@ -724,8 +939,10 @@
     if (!$("dmBadge").options.length) BADGE_OPTS.forEach(o => $("dmBadge").add(new Option(o[1], o[0])));
     $("dmBadge").value = d ? effBadge(d) : "";
     $("dmRemove").style.display = d ? "" : "none";
-    if (d && d.photo){ $("dmFrame").hidden = false; $("frameImg").src = d.photo; frame = parseCrop(effCrop(d)); drawFrame(); }
+    modalCustom = d ? (d.custom || "") : "";
+    if (d && d.photo){ $("dmFrame").hidden = false; $("frameImg").src = thumb(d.photo, 900); frame = parseCrop(effCrop(d)); drawFrame(); }
     else { $("dmFrame").hidden = true; frame = null; }
+    setPhotoUi();
     dishModal.classList.add("show"); dishModal.setAttribute("aria-hidden","false");
     setTimeout(()=>$("dmName").focus(), 40);
   }
@@ -742,6 +959,31 @@
       document.onkeydown = e => { if (e.key === "Escape") done(false); };
     });
   }
+  // ----- photo upload inside the dish pop-up -----
+  let modalCustom = "";   // the uploaded photo for the dish being edited ("" = the original photo, if any)
+  function setPhotoUi(msg){
+    const orig = sitePhoto($("dmCat").value, $("dmName").value.trim() || (editing ? editing.name : ""));
+    $("dmPhotoOriginal").hidden = !(modalCustom && orig);
+    $("dmPhotoBtnText").textContent = (modalCustom || orig) ? "Upload a new photo" : "Upload a photo";
+    $("dmPhotoStatus").textContent = msg || "";
+  }
+  $("dmPhotoFile").addEventListener("change", async e => {
+    const file = e.target.files && e.target.files[0]; e.target.value = "";
+    if (!file) return;
+    $("dmPhotoBtn").classList.add("busy"); $("dmSave").disabled = true; setPhotoUi("Saving your photo…");
+    const url = await uploadPhoto(file, 1600, $("dmName").value.trim() || "dish");
+    $("dmPhotoBtn").classList.remove("busy"); $("dmSave").disabled = false;
+    if (!url){ setPhotoUi("The photo didn't upload. Please try again."); return; }
+    modalCustom = url;
+    $("dmFrame").hidden = false; $("frameImg").src = thumb(url, 900); frame = parseCrop("50 50 1"); drawFrame();
+    setPhotoUi("New photo ready. Drag it to frame it, then press Save.");
+  });
+  $("dmPhotoOriginal").addEventListener("click", () => {
+    const cat = $("dmCat").value, name = $("dmName").value.trim() || (editing ? editing.name : ""), orig = sitePhoto(cat, name);
+    modalCustom = "";
+    if (orig){ $("dmFrame").hidden = false; $("frameImg").src = orig; frame = parseCrop(siteCrop(cat, name)); drawFrame(); }
+    setPhotoUi("Back to the original photo. Press Save to keep it.");
+  });
   function closeDish(){ dishModal.classList.remove("show"); dishModal.setAttribute("aria-hidden","true"); }
   $("addDishBtn").addEventListener("click", ()=> openDish(null));
   $("dmClose").addEventListener("click", closeDish);
@@ -753,10 +995,13 @@
     const data = { name, cat: $("dmCat").value, price: $("dmPrice").value.trim(), desc: $("dmDesc").value.trim() };
     const pickedBadge = $("dmBadge").value;
     data.badge = pickedBadge || (BUILTIN_BADGE[name.replace(/[\u2019']/g,"").trim().toLowerCase()] ? "none" : "");
-    if (editing && frame){
+    if (frame){
       const c = frame.x+" "+frame.y+" "+frame.z, base = parseCrop(siteCrop(data.cat, data.name));
-      data.crop = (frame.x === base.x && frame.y === base.y && frame.z === base.z) ? "" : c;   // "" = website's own framing
+      if (modalCustom) data.crop = c;   // her own photo: keep exactly the framing she picked
+      else data.crop = (frame.x === base.x && frame.y === base.y && frame.z === base.z) ? "" : c;   // "" = website's own framing
     }
+    data.custom = modalCustom;
+    data.photo = modalCustom || sitePhoto(data.cat, data.name);
     let summary = "";
     if (editing){
       const lines = [];
@@ -765,7 +1010,8 @@
       if ((editing.price||"") !== data.price) lines.push("Price: " + (editing.price || "none") + " to " + (data.price || "none"));
       if ((editing.desc||"") !== data.desc) lines.push("Description updated");
       if (effBadge(editing) !== pickedBadge) lines.push("Highlight: " + (BADGE_NAME[effBadge(editing)] || "none") + " to " + (BADGE_NAME[pickedBadge] || "none"));
-      if ("crop" in data && (editing.crop||"") !== data.crop) lines.push("Photo framing updated");
+      if ((editing.custom||"") !== modalCustom) lines.push(modalCustom ? "New photo" : "Back to the original photo");
+      else if ("crop" in data && (editing.crop||"") !== data.crop) lines.push("Photo framing updated");
       if (!lines.length){ closeDish(); return; }
       summary = lines.join("\n") + "\n\nThis goes live on your website within a minute.";
     } else {
@@ -773,14 +1019,17 @@
     }
     const ok = await askConfirm(editing ? "Save changes to " + editing.name + "?" : "Add " + data.name + "?", summary, editing ? "Yes, save" : "Yes, add it");
     if (!ok) return;
+    const snap = snapMenu(), wasEditing = !!editing, nm = data.name;
     if (editing){ Object.assign(editing, data); }
-    else { dishes.push({ id: nextId++, on:true, photo: sitePhoto(data.cat, data.name), ...data }); if(menuFilter!=="all" && menuFilter!==data.cat) menuFilter="all"; }
+    else { dishes.push({ id: nextId++, on:true, ...data }); if(menuFilter!=="all" && menuFilter!==data.cat) menuFilter="all"; }
     closeDish(); renderChips(); renderGrid(); updateRail(); persistMenu();
+    offerUndoAll(wasEditing ? "Saved " + nm + "." : nm + " added.", () => restoreMenu(snap));
   });
   $("dmRemove").addEventListener("click", async ()=>{
     if (!editing) return;
     const ok = await askConfirm("Remove " + editing.name + " from your menu?", "It disappears from your website. To just hide it for a while, switch it off instead.", "Yes, remove");
-    if (ok){ dishes = dishes.filter(d => d !== editing); closeDish(); renderChips(); renderGrid(); updateRail(); persistMenu(); }
+    if (ok){ const snap = snapMenu(), nm = editing.name; dishes = dishes.filter(d => d !== editing); closeDish(); renderChips(); renderGrid(); updateRail(); persistMenu();
+      offerUndoAll(nm + " removed.", () => restoreMenu(snap, nm + " is back.")); }
   });
 
   // ---------- submissions ----------
@@ -801,7 +1050,12 @@
   let showHandled = false;
   let voteSetup = { flavors: [], round: "" };
   let editingVote = false, confirmKey = "";
-  function setSubStatus(s, status){
+  function setSubStatus(s, status, noUndo){
+    const prev = (s.raw && s.raw.status) || (s.status === "new" ? "new" : "done");
+    if (!noUndo && prev !== status){
+      const label = status === "deleted" ? "Deleted." : status === "new" ? "Moved back to new." : status === "hidden" ? "Hidden." : "Marked as handled.";
+      offerUndoAll(label, () => { if (status === "deleted" && !subs.includes(s)) subs.push(s); setSubStatus(s, prev, true); });
+    }
     if (s.raw) s.raw.status = status;
     s.status = status === "new" ? "new" : "done";
     if (status === "deleted") subs = subs.filter(x => x !== s);
@@ -1115,7 +1369,15 @@
     const r = await write({ action: "saveText", items });
     publishing = false;
     $("txtPublish").textContent = "Review and publish";
-    if (r){ textEdits = {}; textKey = ""; applyText(r.text); }
+    if (r){
+      textEdits = {}; textKey = ""; applyText(r.text);
+      offerUndoAll(items.length === 1 ? "Wording published." : items.length + " changes published.", async () => {
+        publishing = true;
+        const back = await write({ action: "saveText", items: items.map(it => ({ key: it.key, text: it.before, before: it.text })) });
+        publishing = false;
+        if (back){ textKey = ""; applyText(back.text); offerUndoAll("Old wording is back.", null); setTimeout(hideUndo, 2500); }
+      });
+    }
   });
   let publishing = false;
 
@@ -1154,13 +1416,242 @@
     if (pending === 0 && !saveTimer) refreshSoon(700);
     return res;
   }
+  // ---------- photos: shrunk on her phone or computer, then saved to Google Drive through the Sheet ----------
+  const thumb = (u, w) => /^https:\/\/lh3\.googleusercontent\.com\//.test(u) ? u + "=w" + w : (/^\/images\//.test(u) ? SITE + u.slice(8) : u);
+  function shrinkPhoto(file, maxSide){
+    return new Promise((resolve, reject) => {
+      if (!file || (file.type && !/^image\//.test(file.type))) return reject(new Error("type"));
+      const img = new Image(), src = URL.createObjectURL(file);
+      img.onload = () => {
+        const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+        const w = Math.max(1, Math.round(img.naturalWidth * scale)), ht = Math.max(1, Math.round(img.naturalHeight * scale));
+        const c = document.createElement("canvas"); c.width = w; c.height = ht;
+        const ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, ht); ctx.drawImage(img, 0, 0, w, ht);
+        URL.revokeObjectURL(src);
+        const dataUrl = c.toDataURL("image/jpeg", 0.86);
+        resolve({ mime: "image/jpeg", data: dataUrl.split(",")[1], preview: dataUrl });
+      };
+      img.onerror = () => { URL.revokeObjectURL(src); reject(new Error("read")); };
+      img.src = src;
+    });
+  }
+  async function uploadPhoto(file, maxSide, label){
+    let p;
+    try { p = await shrinkPhoto(file, maxSide); }
+    catch(e){ showSync("That file couldn't be opened as a photo. Please pick a JPG or PNG photo."); return null; }
+    if (!live()) return p.preview;
+    const r = await write({ action:"uploadPhoto", mime: p.mime, data: p.data, name: String(label || "photo").slice(0, 50) + ".jpg" });
+    return r && r.url ? r.url : null;
+  }
+
+  // ---------- homepage photos: every change goes live straight away, like the menu ----------
+  const HERO_DEFAULT = [
+    { url:"/images/slide-cones.webp", alt:"Two waffle cones with scoops of marionberry ice cream held up inside the shop" },
+    { url:"/images/slide-interior-bar.webp", alt:"The Miss Oz interior, chalkboard menus, colorful bunting, pendant lights, and a full display case of flavors behind the counter" },
+    { url:"/images/storefront-photo-wide2.webp", alt:"The Miss Oz storefront in Portland's Pearl District, a corner shop with a neon Open sign in the window" },
+    { url:"/images/slide-corner.webp", alt:"The brick corner of the shop at dusk, with a glowing ice cream cone sculpture of string lights above the awning" },
+  ];
+  const copyList = l => l.map(p => ({ url: p.url, alt: p.alt || "" }));
+  let heroList = copyList(HERO_DEFAULT), heroBusy = false, heroTyping = false, heroSaving = 0, heroAltTimer = null;
+  let heroUndo = null;   // the last change, so it can be taken back with one tap
+  function heroStatus(t){ $("heroStatus").textContent = t || ""; }
+  function offerUndo(u){ heroUndo = u; }
+  async function runHeroUndo(u){
+    if (u.dish){
+      const d = u.dish;
+      d.custom = u.custom; d.photo = u.photo; d.crop = u.crop;
+      renderGrid(); updateRail(); persistMenu();
+      heroStatus("Undone. " + d.name + " is back to its old photo.");
+      return;
+    }
+    heroList = u.hero; renderHero();
+    await saveHero("Undone. Live on your website within a minute.");
+  }
+  function snapHero(){ return copyList(heroList); }
+  async function saveHero(msg, flashIndex){
+    if (!live()){ heroStatus(msg || "Saved."); return true; }
+    heroSaving++; heroStatus("Saving…");
+    const r = await write({ action:"saveHeroPhotos", photos: heroList });
+    heroSaving--;
+    if (r && r.ok){
+      heroStatus(msg || "Saved. Live on your website within a minute.");
+      if (flashIndex != null){ const el = $("heroGrid").querySelector('.hero-item[data-i="'+flashIndex+'"]'); if (el){ el.classList.add("saved-flash"); setTimeout(() => el.classList.remove("saved-flash"), 1200); } }
+      if (heroUndo){ const u = heroUndo; heroUndo = null; offerUndoAll(msg || "Saved.", () => runHeroUndo(u)); }
+      return true;
+    }
+    heroStatus("That didn't save. Please try again.");
+    return false;
+  }
+  function renderHero(focusLast){
+    const n = heroList.length;
+    $("heroGrid").innerHTML = heroList.map((p, i) =>
+      '<div class="hero-item" data-i="'+i+'">' +
+        '<div class="pic"><img src="'+h(thumb(p.url, 640))+'" alt=""><span class="num">'+(i+1)+'</span>' +
+          (n > 1 ? '<button class="drag-btn" type="button" aria-label="Move photo '+(i+1)+'. Drag, or use the arrow keys">'+GRIP+'</button>' : '') +
+        '</div>' +
+        '<div class="hero-ctl">' +
+          '<button type="button" class="mini rm" data-act="remove"'+(n < 2 ? ' disabled' : '')+' aria-label="Remove photo '+(i+1)+'">Remove</button>' +
+        '</div>' +
+        '<label class="hero-alt">What\'s in this photo? <span>(helps Google)</span><input type="text" maxlength="200" value="'+h(p.alt)+'" placeholder="e.g. Festive Fudge Sundae on the counter"></label>' +
+      '</div>').join("") +
+      (n < 8 ? '<label class="hero-add" id="heroAdd"><input type="file" accept="image/*" id="heroFile" aria-label="Add a photo to your website"><span>+ Add a photo</span><small>You choose where it goes next</small></label>' : '');
+    $("heroGrid").querySelectorAll(".hero-item").forEach(item => { const g = item.querySelector(".drag-btn"); if (g) wireHeroDrag(g, item); });
+    if (focusLast){ const ins = $("heroGrid").querySelectorAll(".hero-alt input"); if (ins.length) ins[ins.length-1].focus(); }
+  }
+  function moveHero(from, to){
+    if (from === to || to < 0 || to >= heroList.length) return;
+    offerUndo({ hero: snapHero(), what: "move" });
+    heroList.splice(to, 0, heroList.splice(from, 1)[0]);
+    renderHero();
+    const g = $("heroGrid").querySelector('.hero-item[data-i="'+to+'"] .drag-btn'); if (g) g.focus({ preventScroll: true });
+    saveHero("Moved. Live on your website within a minute.", to);
+  }
+  function wireHeroDrag(btn, item){
+    btn.addEventListener("keydown", e => {
+      const k = e.key, step = (k === "ArrowLeft" || k === "ArrowUp") ? -1 : (k === "ArrowRight" || k === "ArrowDown") ? 1 : 0;
+      if (!step) return;
+      e.preventDefault();
+      const i = +item.dataset.i; moveHero(i, i + step);
+    });
+    btn.addEventListener("pointerdown", e => {
+      if (e.button !== 0 && e.pointerType === "mouse") return;
+      e.preventDefault();
+      const box = item.parentElement, r = item.getBoundingClientRect(), from = +item.dataset.i;
+      const offX = e.clientX - r.left, offY = e.clientY - r.top;
+      const ghost = item.cloneNode(true);
+      ghost.classList.add("drag-ghost"); ghost.style.width = r.width + "px"; ghost.style.height = r.height + "px";
+      ghost.style.left = r.left + "px"; ghost.style.top = r.top + "px";
+      document.body.appendChild(ghost);
+      item.classList.add("drag-spot"); document.body.classList.add("is-dragging");
+      heroBusy = true;
+      let lastY = e.clientY;
+      const move = ev => {
+        lastY = ev.clientY;
+        ghost.style.left = (ev.clientX - offX) + "px"; ghost.style.top = (ev.clientY - offY) + "px";
+        const over = [...box.querySelectorAll(".hero-item")].find(c => {
+          if (c === item) return false;
+          const b = c.getBoundingClientRect();
+          return ev.clientX >= b.left && ev.clientX <= b.right && ev.clientY >= b.top && ev.clientY <= b.bottom;
+        });
+        if (over){
+          const list = [...box.querySelectorAll(".hero-item")], a = list.indexOf(item), b = list.indexOf(over);
+          box.insertBefore(item, a < b ? over.nextSibling : over);
+        }
+      };
+      const scrollTimer = setInterval(() => { const edge = 70, hh = window.innerHeight; if (lastY < edge) window.scrollBy(0, -12); else if (lastY > hh - edge) window.scrollBy(0, 12); }, 16);
+      const end = () => {
+        clearInterval(scrollTimer);
+        window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", end); window.removeEventListener("pointercancel", end);
+        ghost.remove(); item.classList.remove("drag-spot"); document.body.classList.remove("is-dragging");
+        heroBusy = false;
+        const to = [...box.querySelectorAll(".hero-item")].indexOf(item);
+        if (to === from){ renderHero(); return; }
+        offerUndo({ hero: snapHero(), what: "move" });
+        heroList.splice(to, 0, heroList.splice(from, 1)[0]);
+        renderHero();
+        saveHero("Moved. Live on your website within a minute.", to);
+      };
+      window.addEventListener("pointermove", move); window.addEventListener("pointerup", end); window.addEventListener("pointercancel", end);
+    });
+  }
+  $("heroGrid").addEventListener("click", async e => {
+    const b = e.target.closest('[data-act="remove"]'); if (!b || heroList.length < 2) return;
+    const i = +b.closest(".hero-item").dataset.i;
+    const ok = await askConfirm("Remove photo " + (i+1) + " from your homepage?", "It comes off the top of your homepage within a minute. The photo itself stays saved, so you can add it again any time.", "Yes, remove");
+    if (!ok) return;
+    offerUndo({ hero: snapHero(), what: "remove" });
+    heroList.splice(i, 1); renderHero();
+    saveHero("Removed. Live on your website within a minute.");
+  });
+  $("heroGrid").addEventListener("focusin", e => { if (e.target.closest(".hero-alt input")) heroTyping = true; });
+  $("heroGrid").addEventListener("focusout", e => {
+    if (!e.target.closest(".hero-alt input")) return;
+    heroTyping = false;
+    if (heroAltTimer){ clearTimeout(heroAltTimer); heroAltTimer = null; saveHero("Description saved."); }
+  });
+  $("heroGrid").addEventListener("input", e => {
+    const inp = e.target.closest(".hero-alt input"); if (!inp) return;
+    heroList[+inp.closest(".hero-item").dataset.i].alt = inp.value;
+    offerUndo(null); hideUndo();
+    clearTimeout(heroAltTimer);
+    heroAltTimer = setTimeout(() => { heroAltTimer = null; saveHero("Description saved."); }, 1200);
+  });
+  $("heroGrid").addEventListener("change", async e => {
+    if (e.target.id !== "heroFile") return;
+    const file = e.target.files && e.target.files[0]; if (!file) return;
+    // Ask where it goes straight away, while the photo saves in the background
+    heroBusy = true; $("heroAdd").classList.add("busy"); heroStatus("Saving your photo…");
+    let preview = ""; try { preview = URL.createObjectURL(file); } catch (err) {}
+    const uploading = uploadPhoto(file, 2400, "photo");
+    const where = await askPlace(preview, uploading);
+    try { if (preview) URL.revokeObjectURL(preview); } catch (err) {}
+    const url = await uploading;
+    heroBusy = false;
+    if (!where){ heroStatus("Photo not used. Add it again any time."); renderHero(); return; }
+    if (!url){ heroStatus("The photo didn't upload. Please try again."); renderHero(); return; }
+    if (where.dish){
+      const d = where.dish;
+      offerUndo({ dish: d, custom: d.custom, photo: d.photo, crop: d.crop });
+      d.custom = url; d.photo = url; d.crop = "50 50 1";
+      renderGrid(); updateRail(); persistMenu();
+      heroStatus("Done. " + d.name + " now shows this photo on your menu.");
+      { const u = heroUndo; heroUndo = null; offerUndoAll(d.name + " has the new photo.", () => runHeroUndo(u)); }
+      renderHero(); return;
+    }
+    offerUndo({ hero: snapHero(), what: "add" });
+    if (where.first) heroList.unshift({ url, alt: "" }); else heroList.push({ url, alt: "" });
+    renderHero();
+    const idx = where.first ? 0 : heroList.length - 1;
+    await saveHero("Added " + (where.first ? "first" : "at the end") + ". Live on your website within a minute. Add a short description underneath for Google.", idx);
+  });
+  // ----- "Where should this photo go?" -----
+  let placeBusy = false;
+  function askPlace(url, uploading){
+    const m = $("placeModal"), sel = $("plDish");
+    $("plPreview").src = /^(blob:|data:)/.test(url) ? url : thumb(url, 900);
+    const ok = $("plOk"), note = $("plSaving");
+    ok.disabled = false; ok.textContent = "Put it there"; note.hidden = true;
+    sel.innerHTML = '<option value="">Pick a dish</option>' + CATS.map(c => {
+      const list = dishes.map((d, i) => [d, i]).filter(x => x[0].cat === c);
+      return list.length ? '<optgroup label="' + h(c) + '">' + list.map(x => '<option value="' + x[1] + '">' + h(x[0].name) + (x[0].on ? '' : ' (hidden)') + '</option>').join("") + '</optgroup>' : '';
+    }).join("");
+    m.querySelector('input[value="heroFirst"]').checked = true; sel.disabled = true;
+    placeBusy = true; m.classList.add("show"); m.setAttribute("aria-hidden", "false");
+    return new Promise(res => {
+      const done = v => { placeBusy = false; m.classList.remove("show"); m.setAttribute("aria-hidden", "true"); $("plOk").onclick = $("plCancel").onclick = $("plClose").onclick = m.onclick = null; m.onchange = null; res(v); };
+      m.onchange = e => { if (e.target.name === "plWhere") { sel.disabled = e.target.value !== "dish"; if (!sel.disabled) sel.focus(); } };
+      $("plOk").onclick = async () => {
+        const v = (m.querySelector('input[name="plWhere"]:checked') || {}).value;
+        if (v === "dish" && sel.value === "") { sel.focus(); return; }
+        if (uploading){
+          ok.disabled = true; ok.textContent = "Saving photo…"; note.hidden = false;
+          await uploading;
+          ok.disabled = false; ok.textContent = "Put it there"; note.hidden = true;
+        }
+        if (v === "dish"){
+          if (sel.value === "") { sel.focus(); return; }
+          return done({ dish: dishes[+sel.value] });
+        }
+        done({ first: v === "heroFirst" });
+      };
+      $("plCancel").onclick = $("plClose").onclick = () => done(null);
+      m.onclick = e => { if (e.target === m) done(null); };
+    });
+  }
+  function applyHero(list){
+    if (heroBusy || heroTyping || heroSaving || heroAltTimer || placeBusy) return;   // never overwrite something she is in the middle of
+    heroList = copyList(Array.isArray(list) && list.length ? list : HERO_DEFAULT);
+    renderHero();
+  }
+  renderHero();
+
   function persistMenu(){
     if(!live()) return;
     clearTimeout(saveTimer);
     setSynced("saving");
     saveTimer = setTimeout(async () => {
       saveTimer = null;
-      const menu = dishes.map(d => ({ id:d.id, category:d.cat, name:d.name, description:d.desc, price:d.price, on:d.on, photo:"", crop:d.crop||"", badge:d.badge||"" }));
+      const menu = dishes.map(d => ({ id:d.id, category:d.cat, name:d.name, description:d.desc, price:d.price, on:d.on, photo:d.custom||"", crop:d.crop||"", badge:d.badge||"" }));
       const r = await write({ action:"saveMenu", menu, baseVersion: menuVersion });
       if (r && r.menuVersion) menuVersion = r.menuVersion;
     }, 500);
@@ -1169,7 +1660,7 @@
   function refreshSoon(ms){ clearTimeout(soonTimer); soonTimer = setTimeout(() => refresh(false), ms); }
   function busyEditing(){
     const typing = document.activeElement && document.activeElement.closest && document.activeElement.closest("#txtGroups");
-    return pending > 0 || !!saveTimer || publishing || !!typing || dishModal.classList.contains("show") || $("askModal").classList.contains("show") || editingVote || !!confirmKey;
+    return reordering || heroBusy || heroTyping || heroSaving > 0 || !!heroAltTimer || placeBusy || pending > 0 || !!saveTimer || publishing || !!typing || dishModal.classList.contains("show") || $("askModal").classList.contains("show") || editingVote || !!confirmKey;
   }
   function setSynced(state){
     const el = $("syncedAt"); if (!el) return;
@@ -1183,7 +1674,8 @@
   function mapMenu(list){
     return list.map((d,i) => {
       const cat = d.category||CATS[0], name = d.name||"";
-      return { id:d.id||(i+1), cat, name, desc:d.description||"", price:d.price||"", on:(String(d.on).toLowerCase()==="yes"||d.on===true), photo: sitePhoto(cat, name), crop: String(d.crop||"").trim(), badge: String(d.badge||"").trim() };
+      const custom = String(d.photo||"").trim();   // photo she uploaded, if any
+      return { id:d.id||(i+1), cat, name, desc:d.description||"", price:d.price||"", on:(String(d.on).toLowerCase()==="yes"||d.on===true), custom, photo: custom || sitePhoto(cat, name), crop: String(d.crop||"").trim(), badge: String(d.badge||"").trim() };
     });
   }
   function subTag(t){ return ({ cake:"Cake order", wholesale:"Wholesale", event:"Event", contact:"Contact", vote:"Flavor vote", guestbook:"Guestbook" })[t] || t; }
@@ -1241,6 +1733,7 @@
       if (!firstLoad){ renderChips(); renderGrid(); updateRail(); }
     }
     menuVersion = st.menuVersion || menuVersion;
+    applyHero(st.heroPhotos);
 
     // website text: add any missing fields once, then show the Sheet's wording
     if (Array.isArray(st.text)){
