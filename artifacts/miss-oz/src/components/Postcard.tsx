@@ -25,6 +25,12 @@ type Slide = {
 
 const SLIDES: Slide[] = [
   {
+    src: '/images/slide-winter-sundae.webp',
+    alt: 'A peppermint fudge sundae from the Winter Wonderland collection, topped with whipped cream and crushed candy canes, on the counter with holiday lights behind',
+    pos: 'center 55%',
+    mobilePos: 'center 50%',
+  },
+  {
     src: '/images/slide-cones.webp',
     alt: 'Two waffle cones with scoops of marionberry ice cream held up inside the shop',
     pos: 'center 55%',
