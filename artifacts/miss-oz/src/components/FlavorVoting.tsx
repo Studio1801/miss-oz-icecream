@@ -1,6 +1,42 @@
+import { Txt, useSiteText } from '../lib/siteText';
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, animate, motion, useReducedMotion } from 'framer-motion';
 import { SHEET_URL } from '../lib/sheetSync';
+import { assetUrl, sized } from '../lib/photoUrl';
+
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+const pad = (n: number) => String(n).padStart(2, '0');
+/** The closing date as YYYY-MM-DD. Google Sheets turns a typed date into its own date format, so this
+ *  reads every shape it can arrive in: 2026-12-31, 12/31/2026, Dec 31 2026, December 31, 2026, and
+ *  "Thu Dec 31 2026 00:00:00 GMT-0800 (...)". The calendar date is taken as written, never shifted by time zone. */
+export function parseCloseDate(raw: string): string {
+  const t = String(raw || '').trim();
+  let m = t.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (m) return `${m[1]}-${pad(+m[2])}-${pad(+m[3])}`;
+  m = t.match(/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/);
+  if (m) return `${m[3]}-${pad(+m[1])}-${pad(+m[2])}`;
+  m = t.match(/\b([A-Za-z]{3})[a-z]*\.?\s+(\d{1,2}),?\s+(\d{4})\b/);
+  if (m) {
+    const mo = MONTHS.indexOf(m[1].toLowerCase());
+    if (mo >= 0) {
+      // A date typed straight into the Sheet can arrive as the evening before (for example
+      // "Wed Dec 30 2026 21:00:00" when the Sheet and the script sit in different time zones).
+      // A typed date is always midnight, so an afternoon or evening time means the next day.
+      const hr = t.match(/\b(\d{2}):\d{2}:\d{2}\b/);
+      const d = new Date(Date.UTC(+m[3], mo, +m[2] + (hr && +hr[1] >= 12 ? 1 : 0)));
+      return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+    }
+  }
+  return '';
+}
+
+export function portlandToday(): string {
+  try {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  } catch { return new Date().toISOString().slice(0, 10); }
+}
+
+const VOTE_SCHEDULE_DEFAULT = "This round of voting closes December 31, and we'll announce the winning flavor right here on January 1. After that, we vote every two months: January and February, with the winner announced March 1, then March and April, with the winner announced May 1, and so on. Our seasonal flavors carry on as usual, separate from the vote.";
 
 type FlavorCard = {
   name: string;
@@ -44,7 +80,7 @@ function cardsFromSheet(list: SheetFlavor[] | undefined): FlavorCard[] {
       ...(known ?? { bg: '#EAD8BE' }),
       name,
       note: String(f.note ?? '').trim() || known?.note || '',
-      ...(image ? { img: image } : {}),
+      ...(image && /^(https:\/\/|\/images\/)/.test(image) ? { img: sized(assetUrl(image), 600) } : {}),
     } as FlavorCard;
   });
 }
@@ -78,6 +114,8 @@ export default function FlavorVoting() {
   const [votes, setVotes] = useState<number[] | null>(null);
   const [cards, setCards] = useState<FlavorCard[]>(CARDS);
   const [round, setRound] = useState('');
+  const siteText = useSiteText();
+  const winner = siteText('vote.winner', '').trim();
   const [voteError, setVoteError] = useState('');
   const [pending, setPending] = useState(false);
   const [choice, setChoice] = useState<number | null>(null);
@@ -87,7 +125,14 @@ export default function FlavorVoting() {
 
   const total = votes?.reduce((a, b) => a + b, 0) ?? 0;
   const leader = total > 0 ? votes!.indexOf(Math.max(...votes!)) : -1;
-  const revealed = choice !== null;
+  // Voting closes by itself after the closing date (Portland time). Millie sets the date in the
+  // dashboard (Website text, Flavor vote) when she starts each new round.
+  const closeDate = parseCloseDate(siteText('vote.closes', '2026-12-31'));
+  const closed = !!closeDate && portlandToday() > closeDate;
+  const revealed = choice !== null || closed;
+  // Once voting closes, the results stay hidden until Millie posts the winner in the dashboard,
+  // so the announcement on her chosen day is a real reveal.
+  const hideResults = closed && !winner;
 
   useEffect(() => () => { if (burstTimer.current) clearTimeout(burstTimer.current); }, []);
   function applyResults(r: { cards: FlavorCard[]; counts: number[]; round: string }) {
@@ -107,7 +152,7 @@ export default function FlavorVoting() {
   }, []);
 
   async function handleVote(i: number) {
-    if (revealed || pending || !votes) return;
+    if (revealed || closed || pending || !votes) return;
     setPending(true);
     setVoteError('');
     try {
@@ -158,11 +203,49 @@ export default function FlavorVoting() {
 
         <p className="text-[15px] italic leading-relaxed"
           style={{ color: 'rgba(28,13,12,0.65)' }}>
-          {revealed
-            ? 'Tallied. We churn the winner next month. ♥'
-            : 'Every couple of months, the neighborhood picks what we churn next. One vote each.'}
+          {closed
+            ? (winner ? 'This round is closed. Here is how the neighborhood voted. ♥' : 'This round is closed. The winner will be announced right here soon. ♥')
+            : revealed
+            ? 'Tallied, thank you! The winner is announced right here. ♥'
+            : 'Every two months, the neighborhood picks what we churn next. One vote each.'}
         </p>
+
+        {/* How the voting schedule works (editable in the dashboard: Website text, Flavor vote) */}
+        <div className="vote-schedule mt-[14px] rounded-[12px] px-[14px] py-[11px] text-[13.5px] leading-[1.45]"
+          style={{ background: 'rgba(232,177,190,0.16)', border: '1px solid rgba(115,32,62,0.14)', color: 'rgba(28,13,12,0.78)' }}>
+          <span className="block text-[9.5px] tracking-[2.6px] uppercase font-bold mb-[4px]" style={{ color: 'var(--berry-deep)', fontFamily: 'var(--font-sans)' }}>
+            How the vote works
+          </span>
+          <Txt k="vote.schedule">{VOTE_SCHEDULE_DEFAULT}</Txt>
+        </div>
       </div>
+
+      {closed && !winner && (
+        <div className="vote-closed mb-[16px] rounded-[14px] px-[16px] py-[12px] text-[14px] leading-[1.45]" role="status"
+          style={{ background: 'var(--cocoa)', color: 'var(--cream-hi)' }}>
+          <Txt k="vote.closedNote">{'Voting for this round is closed. The winning flavor will be announced right here soon. Thank you for voting!'}</Txt>
+        </div>
+      )}
+
+      {/* The latest winner, shown only when one is filled in the dashboard */}
+      {winner && (
+        <div className="vote-winner mb-[16px] rounded-[16px] px-[18px] py-[16px] flex items-center gap-[14px]"
+          style={{ background: 'var(--berry)', color: 'var(--cream-hi)' }}>
+          <span aria-hidden="true" className="shrink-0 w-[46px] h-[46px] rounded-full flex items-center justify-center text-[22px]"
+            style={{ background: 'var(--gold-hi)', color: 'var(--berry-deep)' }}>★</span>
+          <div className="min-w-0">
+            <span className="block text-[9.5px] tracking-[2.6px] uppercase font-bold" style={{ color: 'var(--gold-hi)', fontFamily: 'var(--font-sans)' }}>
+              The vote is in
+            </span>
+            <span className="block text-[26px] md:text-[30px] leading-[0.95] my-[4px]" style={{ fontFamily: 'var(--font-groovy)', fontStyle: 'italic' }}>
+              {winner}
+            </span>
+            <span className="block text-[13.5px] leading-[1.4]" style={{ color: 'rgba(251,242,223,0.86)' }}>
+              <Txt k="vote.winnerNote">{'Chosen by your votes. Thank you for voting!'}</Txt>
+            </span>
+          </div>
+        </div>
+      )}
 
       {/* ── Accordion ── */}
       <div className="rounded-[16px] overflow-hidden"
@@ -174,7 +257,7 @@ export default function FlavorVoting() {
         {cards.map((card, i) => {
           const pct = total && votes ? Math.round((votes[i] / total) * 100) : 0;
           const isChoice = choice === i;
-          const isLeader = revealed && i === leader;
+          const isLeader = revealed && !hideResults && i === leader;
           const isOpen = expanded === i;
           const isLast = i === cards.length - 1;
 
@@ -195,6 +278,13 @@ export default function FlavorVoting() {
                     <img loading="lazy" src={card.icon} alt="" aria-hidden="true" width={34} height={34}
                       className="vote-row-icon vote-row-icon-desktop w-[34px] h-[34px] object-contain"
                       style={{ filter: 'drop-shadow(0 1px 3px rgba(28,13,12,0.25))' }} />
+                  )}
+                  {!card.icon && card.img && (
+                    <img loading="lazy" src={card.img} alt="" aria-hidden="true" width={40} height={40}
+                      className="w-full h-full object-cover" />
+                  )}
+                  {!card.icon && !card.img && (
+                    <span aria-hidden="true" className="text-[16px]" style={{ color: 'var(--berry)' }}>♥</span>
                   )}
                   {card.mobileIcon && (
                     <img loading="lazy" src={card.mobileIcon} alt="" aria-hidden="true" width={34} height={34}
@@ -316,6 +406,10 @@ export default function FlavorVoting() {
                                   );
                                 })}
                               </button>
+                            ) : hideResults ? (
+                              <div className="vote-hidden text-[12.5px] font-semibold" style={{ color: 'var(--berry-deep)', fontFamily: 'var(--font-sans)' }}>
+                                Results revealed with the winner ♥
+                              </div>
                             ) : (
                               <div className="vote-result flex items-center gap-[10px]">
                                 <div className="text-[26px] leading-none shrink-0"
