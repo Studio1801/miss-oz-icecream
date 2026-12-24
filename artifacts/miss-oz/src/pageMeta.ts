@@ -12,8 +12,8 @@ export const PUBLIC_ORIGIN = 'https://www.missozicecream.com';
 
 export const PAGE_META: Record<string, PageMeta> = {
   '/': {
-    title: 'Miss Oz Ice Cream & Dessert Cafe, Portland, Oregon',
-    description: "Small-batch handmade ice cream and desserts in Portland's Pearl District since 2007.",
+    title: 'Handmade Ice Cream & Desserts in Portland | Miss Oz',
+    description: "Discover handmade ice cream, croffles and sundaes in Portland's Pearl District. Explore our seasonal flavors, menu, and pickup and delivery options.",
   },
   '/about': {
     title: 'About Us | Miss Oz Ice Cream & Dessert Cafe',
