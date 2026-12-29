@@ -40,7 +40,7 @@
     <link rel="manifest" href="/site.webmanifest" />
 
     <!-- Preload critical fonts & hero image -->
-    <link rel="preload" href="/fonts/Higante-Black.otf" as="font" type="font/otf" crossorigin />
+    <link rel="preload" href="/fonts/Higante-Black.woff2" as="font" type="font/woff2" crossorigin />
     <!-- The first hero photo, fetched straight away at high priority. Phones
          and computers get their own size, so neither downloads the other's. -->
     <link rel="preload" href="/images/slide-cones.webp" as="image" type="image/webp" media="(min-width: 768px)" fetchpriority="high" />
@@ -49,6 +49,10 @@
 
     <!-- GA4 loads only on the public Miss Oz domains, never on previews or localhost.
          SPA page views are tracked separately in src/lib/analytics.ts. -->
+    <script>
+      // Visitor chose "Pause motion" before: stop the moving decoration before anything is drawn.
+      try { if (localStorage.getItem('miss-oz-motion-paused') === '1') document.documentElement.classList.add('motion-paused'); } catch (e) {}
+    </script>
     <script>
       if (['www.missozicecream.com', 'missozicecream.com'].includes(window.location.hostname)) {
         window.dataLayer = window.dataLayer || [];
@@ -105,8 +109,11 @@
     </style>
     <script>
       // hold the page for a moment so the Sheet's wording is in place on first paint; never longer than 1.8s
-      document.documentElement.classList.add('sheet-loading');
-      setTimeout(function () { document.documentElement.classList.remove('sheet-loading'); }, 1800);
+      // Pages saved at publish time already carry the Sheet's wording (window.__MISSOZ_SITE__), so no wait.
+      if (!window.__MISSOZ_SITE__) {
+        document.documentElement.classList.add('sheet-loading');
+        setTimeout(function () { document.documentElement.classList.remove('sheet-loading'); }, 1800);
+      }
     </script>
   </head>
   <body>

@@ -1,3 +1,4 @@
+import { PanelImagesContext, usePageSettled } from '../lib/panelImages';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { useIsMobile } from '../hooks/use-mobile';
@@ -109,7 +110,7 @@ function WelcomeCard() {
               >
                 <span
                   className="uppercase whitespace-nowrap mobile-minimum-12"
-                  style={{ fontFamily: 'var(--font-sans)', fontSize: '7px', letterSpacing: '1px', fontWeight: 700, color: 'rgba(59,16,32,0.55)' }}
+                  style={{ fontFamily: 'var(--font-sans)', fontSize: '7px', letterSpacing: '1px', fontWeight: 700, color: 'rgba(59,16,32,0.8)' }}
                 >
                   ✦ Admit One Sweet Tooth ✦
                 </span>
@@ -142,6 +143,7 @@ function CardDivider() {
 export default function MenuSection() {
   const isMobile = useIsMobile();
   const reduceMotion = useReducedMotion();
+  const pageSettled = usePageSettled();
   const [activeCategory, setActiveCategory] = useState<string>(() =>
     window.location.hash === '#cakes' ? 'Whole Cakes' : 'Flavors',
   );
@@ -369,6 +371,7 @@ export default function MenuSection() {
                     }}
                     aria-hidden={!isActive}
                   >
+                    <PanelImagesContext.Provider value={isActive || pageSettled}>
                     <MenuPanelHeading category={category} />
                     {category === 'Flavors' && <FlavorPanel />}
                     {category === 'Croffles & Desserts' && <CroffleDessertsPanel />}
@@ -377,6 +380,7 @@ export default function MenuSection() {
                     {category === 'Whole Cakes' && (
                       <WholeCakesPanel onOrder={() => setCakeOrderOpen(true)} />
                     )}
+                    </PanelImagesContext.Provider>
                   </motion.div>
                 );
               })}
